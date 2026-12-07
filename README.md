@@ -6,7 +6,7 @@ SurgeLab solves the two-dimensional nonlinear shallow-water equations on real co
 
 > Live demo: `https://trig0-0nian.github.io/surgelab/`
 > Method and full results: `method.html` · Classroom activities: `teach.html`
-> Demo video: `<link>`
+> Demo video: `[<link>](https://youtu.be/xR1rulNUNik)`
 
 ![SurgeLab: the 1991 Chattogram cyclone two hours before landfall, with its wind and the water piling up on the coast](docs/screenshot.png)
 
