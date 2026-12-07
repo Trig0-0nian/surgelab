@@ -1,0 +1,12 @@
+{
+  "name": "surgelab",
+  "version": "3.0.0",
+  "description": "Storm-surge physics lab: the 2D shallow-water equations solved live in the browser on four real coastlines, validated against exact solutions and nine historical storms, with experiments, a forecast ensemble, a 3D view and classroom activities.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node tests/test_solver.js && node tests/test_model.js",
+    "data": "for r in bengal gulf sofala leyte; do python3 tools/build_grid.py $r && node tools/tide_calib.js $r && node tools/hindcast.js $r; done && node tools/experiments.js",
+    "start": "python3 -m http.server 8000"
+  }
+}

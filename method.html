@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SurgeLab: method and results</title>
+<meta name="description" content="How SurgeLab works: the equations, the data, the tests it passes and where it falls short.">
+<meta name="theme-color" content="#0b2533">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b2533'/%3E%3Crect x='9' y='7' width='16' height='13' fill='%23d3172e'/%3E%3Crect x='14' y='11' width='6' height='5' fill='%230b2533'/%3E%3Cpath d='M7 6v21' stroke='%23e3eeee' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="SurgeLab home">
+      <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2v27" stroke="#e3eeee" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="3" width="18" height="14" fill="#d3172e"/><rect x="11" y="7.5" width="6.5" height="5" fill="#0b2533"/></svg>
+      SurgeLab
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#lab" class="keep">Back to the lab</a>
+      <a href="teach.html" class="keep">Classroom</a>
+    </nav>
+  </div>
+</header>
+
+<div class="pagehead">
+  <div class="wrap">
+    <h1>Method and results</h1>
+    <p>What the model solves, where its data comes from, the tests it passes, and how its replays compare with what was measured. Written for reviewers and anyone who wants to check the work.</p>
+  </div>
+</div>
+
+<main class="wrap doc">
+  <nav class="toc" aria-label="On this page">
+    <a href="#model">The model</a>
+    <a href="#storm">The storm</a>
+    <a href="#coasts">The coasts</a>
+    <a href="#tests">Exact-solution tests</a>
+    <a href="#replays">Historic replays</a>
+    <a href="#experiments">Experiments</a>
+    <a href="#forecast">The forecast</a>
+    <a href="#paths">Drawn storms</a>
+    <a href="#seeing">What you see</a>
+    <a href="#limits">Limits</a>
+    <a href="#build">How it was built</a>
+    <a href="#refs">References</a>
+  </nav>
+  <article class="prose">
+    <h2 id="model">The model</h2>
+    <p>SurgeLab solves the two-dimensional nonlinear shallow-water equations, the standard depth-averaged model for storm surge, on a regular grid of 2.5 to 5 km cells:</p>
+    <div class="eq">∂h/∂t + ∂(hu)/∂x + ∂(hv)/∂y = 0</div>
+    <div class="eq">∂(hu)/∂t + ∂(hu² + gh²/2)/∂x + ∂(huv)/∂y = −gh ∂b/∂x + fhv − (gh/ρ<sub>w</sub>) ∂p<sub>a</sub>/∂x + τ<sub>x</sub>/ρ<sub>w</sub> − g n² u|u| / h<sup>1/3</sup></div>
+    <p>and the same for <i>v</i>. Here <i>h</i> is water depth, <i>b</i> the ground or sea-floor height, <i>f</i> the Coriolis parameter, <i>p<sub>a</sub></i> air pressure, <i>τ</i> wind stress and <i>n</i> Manning's roughness.</p>
+    <ul>
+      <li><b>Finite volumes with an HLL Riemann solver</b>, so the scheme conserves water exactly and handles bores and flood fronts.</li>
+      <li><b>Hydrostatic reconstruction</b> (Audusse and others, 2004), which keeps a lake at rest perfectly still even over steep sea floors and dry islands.</li>
+      <li><b>Wetting and drying</b>, so the flood can move across land and drain back.</li>
+      <li><b>First order or second order</b> (MUSCL with a minmod limiter and a two-stage Runge-Kutta step), chosen in the lab.</li>
+      <li><b>Semi-implicit friction</b>, stable even for thin water over rough mangrove ground.</li>
+      <li><b>Open boundaries</b> with a sponge layer that lets the surge leave the domain, and an M2 tide imposed at the open sea.</li>
+    </ul>
+    <p>Everything is plain JavaScript with no libraries. A run of 36 model hours takes about 4 to 12 seconds in a Web Worker on a laptop (13 seconds at second order on the largest coast).</p>
+
+    <h2 id="storm">The storm</h2>
+    <p>Wind and pressure come from the Holland (1980) parametric cyclone, driven along the real best track of each storm. The forward motion of the storm is added to the wind, and the spin follows the hemisphere: anticlockwise in the north, clockwise in the south. Wind stress uses the Garratt (1977) drag law, capped at 3.0 × 10⁻³ for very strong winds as observed by Powell and others (2003). Low pressure lifts the sea through the inverse barometer effect.</p>
+    <p>Tracks come from the US National Hurricane Center best tracks (Katrina, Camille, Ike), Météo-France La Réunion (Idai), the Japan Meteorological Agency (Haiyan) and published reconstructions for the Bay of Bengal storms. For "your own cyclone", the central pressure follows from the wind speed by the Atkinson and Holliday (1977) relation.</p>
+
+    <h2 id="coasts">The coasts</h2>
+    <p>Each grid is built by <code>tools/build_grid.py</code> from Natural Earth 1:10m coastlines and its 200 m and 1000 m depth contours, with a modelled shelf profile in between. Low-lying land rises gently from the shore; known channels, embankments and the Sundarbans mangroves are drawn in for the Bay of Bengal. The tide at each coast is set so that the modelled M2 range matches the observed range at a reference port (<code>tools/tide_calib.js</code>).</p>
+    <table><thead><tr><th>Coast</th><th class="n">Cell</th><th>Tide reference</th><th>Storms</th></tr></thead><tbody id="coastRows"></tbody></table>
+
+    <h2 id="tests">Exact-solution tests</h2>
+    <p>Before the solver met a cyclone, it had to reproduce problems with known answers. These run with <code>npm test</code> and their latest results are below. The same command also runs 19 checks of the whole model: the cyclone's wind profile and spin in both hemispheres, track handling for experiments and drawn paths, the 1991 replay, sea-level rise, the right-side and left-side peaks of Sidr and Idai, and the pressure-only, deep-shelf and stronger-wind experiments.</p>
+    <div class="scroll"><table><thead><tr><th>Test</th><th>What is measured</th><th class="n">Result</th><th class="n">Pass if under</th></tr></thead><tbody id="testRows"></tbody></table></div>
+
+    <h2 id="replays">Historic replays</h2>
+    <p>Each storm was replayed from its real track, once with no tide and once timed to high tide. Because the true tide at landfall is uncertain for older storms, the honest comparison is the band between the two runs against the band of measured peaks.</p>
+    <div class="scroll"><table><thead><tr><th>Storm</th><th class="n">Surge alone</th><th class="n">At high tide</th><th class="n">Measured</th><th>Verdict</th></tr></thead><tbody id="replayRows"></tbody></table></div>
+    <h3>Where it misses, and why</h3>
+    <ul>
+      <li><b>Camille (1969)</b> comes out far too low. Camille was small and extremely intense, with a core under 20 km wide. A 5 km grid and a smooth parametric wind cannot hold that peak.</li>
+      <li><b>Katrina (2005)</b> is about a metre low. The measured high-water marks include wave set-up and local funnelling by channels and levees that the grid does not resolve.</li>
+      <li><b>Amphan (2020)</b> is low at Sagar Island. The Hooghly estuary and the real river flow are only roughly represented.</li>
+      <li><b>Idai (2019)</b> comes out high at Beira. Reports of the surge there are sparse and partly estimated; the model's simplified Sofala Bank shelf may also be too wide and shallow near the city.</li>
+    </ul>
+    <p>These are shown in the lab next to the replays rather than tuned away. Changing friction or drag per storm to hit each number would make the table look better and the model worse.</p>
+
+    <h2 id="experiments">Experiments</h2>
+    <p><i>Change one thing</i> reruns your storm with one switch changed and maps the difference. Each switch changes the physics in one place only:</p>
+    <ul>
+      <li><b>Wind only / low pressure only:</b> the pressure-gradient force or the wind stress is set to zero everywhere. The storm's track and timing stay the same.</li>
+      <li><b>Shelf at least 40 m deep:</b> every sea cell shallower than 40 m is deepened to 40 m. Land is unchanged.</li>
+      <li><b>Winds 10% stronger:</b> the surface wind is multiplied by 1.1 before the drag law, so the stress grows by at least 21%. The pressure field is unchanged.</li>
+      <li><b>Half the forward speed:</b> the track's time axis is doubled around landfall: same path, twice as slow.</li>
+      <li><b>Landfall 40 km to one side:</b> the whole track is moved 40 km at right angles to the storm's direction at landfall.</li>
+      <li><b>No Earth rotation:</b> the Coriolis term in the sea is set to zero. The storm's wind field keeps its rotation.</li>
+      <li>Mangroves, embankments, sea-level rise, tide and the numerical scheme work as in the lab's own settings.</li>
+    </ul>
+    <p>Every experiment on the 1991 Chattogram cyclone (first order, no tide), from <code>tools/experiments.js</code>:</p>
+    <div class="scroll"><table><thead><tr><th>Run</th><th class="n">Highest water</th><th class="n">Land flooded</th><th class="n">Deeper than 1 m</th><th>Hardest-hit town</th></tr></thead><tbody id="expRows"></tbody></table></div>
+    <p>Three things stand out. Pressure alone gives 1.55 m, more than the 0.9 m that the 90 hPa drop gives by the inverse barometer: a low moving over a shallow shelf at about the speed of a shallow-water wave drags a wave along with it. The wind-only and pressure-only peaks add up to more than the full storm, because the equations are nonlinear. And a 40 m shelf cuts the flooded land by 95%, which is the clearest single demonstration of why the Bay of Bengal floods.</p>
+
+    <h2 id="forecast">The forecast</h2>
+    <p>Real warning services do not trust a single track. The India Meteorological Department's average 24-hour track forecast error over 2020 to 2024 was 72 km, and 111 km at 48 hours (Ministry of Earth Sciences, 2026). SurgeLab's forecast mode reruns your storm twelve times with the same set-up: landfall moved 12, 36 and 60 km to either side of the track, each with winds 10% weaker and 10% stronger. With your own run that makes 13 versions, all weighted equally.</p>
+    <ul>
+      <li><b>Chance of deep flooding</b> is the share of the 13 versions in which a land cell is under more than 1 m of water at some time.</li>
+      <li><b>Worst case</b> is the highest water in any version at each cell, the idea behind the "maximum of maximums" maps used in hurricane planning.</li>
+      <li>The town table gives the middle and the highest of the 13 peak water levels, and how many versions reach 2 m.</li>
+    </ul>
+    <p>The versions run in parallel Web Workers (up to six, one fewer than the device's processor cores), so 12 runs take about as long as 2 to 4 single runs. The spread of tracks is a reasonable stand-in for a one-day forecast error, not a calibrated probability: real ensembles also vary the timing, size and intensity history.</p>
+
+    <h2 id="paths">Drawn storms</h2>
+    <p>A path drawn on the map is resampled every 8 km and smoothed. Landfall is the first point where the path crosses from a sea cell to a land cell; that moment is hour 0. The path is extended in a straight line before its start and after its end, so the storm always has 36 hours over the sea before landfall and 12 after. Points are spaced in time by the forward speed you choose. The intensity is held at your chosen wind (central pressure from Atkinson and Holliday, 1977) and decays over land with an e-folding time of 7.5 hours. The path is stored in the page's link, so a drawn storm can be shared like any other run.</p>
+
+    <h2 id="seeing">What you see</h2>
+    <ul>
+      <li><b>Smooth replay.</b> The model sends a frame of water levels every 15 model minutes. Between frames the map interpolates linearly, so playback runs at the screen's frame rate.</li>
+      <li><b>Wind streaks.</b> The moving streaks follow the wind computed from the same Holland formula that drives the model, at the time shown (a test checks that the two agree exactly).</li>
+      <li><b>Cross-section.</b> Heights above sea level are to scale; depths below it are drawn on a square-root scale so a 200 m shelf and a 6 m surge fit in one picture.</li>
+      <li><b>3D view.</b> Heights are exaggerated a few thousand times (the factor depends on the coast and is shown in the view). Land above 3 m is compressed further so hills do not hide the flood.</li>
+      <li><b>Local time.</b> The replay clock uses the landfall times in the agencies' reports (for example 17:00 UTC for Sidr and 10:00 to 12:00 UTC for Amphan, from IMD). Bhola 1970 has no reliable landfall hour, so only hours from landfall are shown.</li>
+    </ul>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>It is a depth-averaged model: no waves, no wave set-up, no rainfall or river floods.</li>
+      <li>Cells of 2.5 to 5 km smooth out small channels, levees and towns. Use the flood extents to compare scenarios, not to decide about a single street.</li>
+      <li>Coastal land heights between the shore and the 10 to 20 m contour are modelled, not measured.</li>
+      <li>Mangroves only act as extra friction. Real forests also break waves, so the forest effect here is a lower bound.</li>
+      <li>The forecast mode spreads the track by a fixed set of offsets. Its percentages show how sensitive a coast is, not a calibrated probability.</li>
+      <li>It is a teaching and planning tool. It is not a forecast and must never replace a national warning service.</li>
+    </ul>
+
+    <h2 id="build">How it was built</h2>
+    <p>The solver was made about 40% faster without changing its results: the Riemann solver writes into a small typed array instead of separate variables (which avoided allocating a number on every cell face), and friction uses a cube root instead of a general power. The replay table regenerated after that change is identical to two decimals.</p>
+    <p>The solver, the storm model, the grid builder and the site were written for this project. The code is open under the MIT licence at <a href="https://github.com/Trig0-0nian/surgelab">github.com/Trig0-0nian/surgelab</a>. The repository contains the scripts that rebuild every grid, recalibrate the tides, rerun the replays and regenerate the test results on this page.</p>
+    <p>AI use: an AI assistant (Claude) helped write and review parts of the code and text. Every number on this site was produced by running the code in the repository, and the exact-solution tests were run after each change to the solver.</p>
+    <p>Data: Natural Earth (public domain) for coastlines and depth contours; storm tracks and measured peaks from the agencies and papers listed below.</p>
+
+    <h2 id="refs">References</h2>
+    <ul>
+      <li>Audusse, E. and others (2004). A fast and stable well-balanced scheme with hydrostatic reconstruction for shallow water flows. <i>SIAM Journal on Scientific Computing</i> 25.</li>
+      <li>Holland, G. J. (1980). An analytic model of the wind and pressure profiles in hurricanes. <i>Monthly Weather Review</i> 108.</li>
+      <li>Garratt, J. R. (1977). Review of drag coefficients over oceans and continents. <i>Monthly Weather Review</i> 105.</li>
+      <li>Powell, M. D., Vickery, P. J. and Reinhold, T. A. (2003). Reduced drag coefficient for high wind speeds in tropical cyclones. <i>Nature</i> 422.</li>
+      <li>Toro, E. F. (2001). <i>Shock-Capturing Methods for Free-Surface Shallow Flows</i>. Wiley.</li>
+      <li>Krauss, K. W. and others (2009). Water level observations in mangrove swamps during two hurricanes in Florida. <i>Wetlands</i> 29.</li>
+      <li>US National Hurricane Center tropical cyclone reports: Katrina (2005), Camille (1969), Ike (2008).</li>
+      <li>Météo-France La Réunion, Idai season report (2019). Japan Meteorological Agency best track, Haiyan (2013).</li>
+      <li>Mori, N. and others (2014). Local amplification of storm surge by Super Typhoon Haiyan in Leyte Gulf. <i>Geophysical Research Letters</i> 41.</li>
+      <li>Atkinson, G. D. and Holliday, C. R. (1977). Tropical cyclone minimum sea level pressure / maximum sustained wind relationship for the western North Pacific. <i>Monthly Weather Review</i> 105.</li>
+      <li>Tyagi, A. and others (2010). Characteristics of very severe cyclonic storm Sidr over the Bay of Bengal during 11 to 16 November 2007. In <i>Indian Ocean Tropical Cyclones and Climate Change</i>, Springer.</li>
+      <li>India Meteorological Department (2020). Report on Super Cyclonic Storm Amphan, 16 to 21 May 2020. RSMC New Delhi.</li>
+      <li>Ministry of Earth Sciences, India (2026). Operational track forecast errors for tropical cyclones, long period average 2020 to 2024.</li>
+    </ul>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><p>A teaching and planning model, not a forecast.</p></div>
+    <nav aria-label="More"><a href="index.html">The lab</a><a href="https://github.com/Trig0-0nian/surgelab">Source code (MIT)</a></nav>
+  </div>
+</footer>
+<script src="js/storm.js"></script>
+<script src="js/coasts.js"></script>
+<script src="js/data/hindcast.js"></script>
+<script src="js/data/solver.js"></script>
+<script src="js/data/experiments.js"></script>
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const C = window.SL_COASTS, H = window.SL_HINDCAST, P = window.SLStorm.PRESETS, T = window.SL_SOLVER || [];
+  const cell = { bengal: 5, gulf: 5, sofala: 5, leyte: 2.5 };
+  document.getElementById('coastRows').innerHTML = Object.entries(C).map(([id, c]) =>
+    `<tr><td>${esc(c.name)}</td><td class="n">${cell[id] || ''} km</td><td>${esc(c.tideRef)}</td><td>${c.storms.map(s => esc(P[s].name.en.split(',')[0])).join(', ')}</td></tr>`).join('');
+  const f = x => (x === 0 ? '0' : Math.abs(x) < 1e-3 ? x.toExponential(1) : x.toFixed(4));
+  document.getElementById('testRows').innerHTML = T.map(r =>
+    `<tr><td>${esc(r.name)}</td><td>${esc(r.what)}${r.rate != null ? `; error falls at order ${r.rate.toFixed(2)}` : ''}</td><td class="n">${esc(f(r.value))} ${r.ok ? 'pass' : 'fail'}</td><td class="n">${esc(r.tol)}</td></tr>`).join('');
+  const rows = [];
+  for (const [rid, r] of Object.entries(H)) for (const [id, h] of Object.entries(r.storms)) {
+    const [lo, hi] = h.reported;
+    const v = h.highTidePeak < lo ? 'Too low' : h.surgePeak > hi ? 'Too high' : 'Within range';
+    rows.push(`<tr><td>${esc(P[id].name.en)}</td><td class="n">${h.surgePeak.toFixed(1)} m</td><td class="n">${h.highTidePeak.toFixed(1)} m</td><td class="n">${lo} to ${hi} m</td><td>${v}</td></tr>`);
+  }
+  document.getElementById('replayRows').innerHTML = rows.join('');
+  const E = window.SL_EXPERIMENTS;
+  if (E) document.getElementById('expRows').innerHTML = E.rows.map(r =>
+    `<tr><td>${esc(r.label)}</td><td class="n">${r.peak.toFixed(2)} m</td><td class="n">${r.flooded.toLocaleString('en-US')} km²</td><td class="n">${r.flooded1.toLocaleString('en-US')} km²</td><td>${esc(r.town)}, ${r.townMax.toFixed(1)} m</td></tr>`).join('');
+})();
+</script>
+<script src="js/offline.js"></script>
+</body>
+</html>

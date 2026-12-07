@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SurgeLab: storm surge, simulated live</title>
+<meta name="description" content="Watch a cyclone push the sea onto land. SurgeLab solves the shallow-water equations live in your browser on four real coastlines, replays nine historical storm surges from Bhola 1970 to Katrina, Idai and Haiyan, and lets you draw your own storm.">
+<meta property="og:title" content="SurgeLab: storm surge, simulated live">
+<meta property="og:description" content="The physics of storm surge on real coastlines, running in your browser. Replay Katrina, Idai, Haiyan and the Bay of Bengal cyclones, or design your own.">
+<meta property="og:image" content="https://trig0-0nian.github.io/surgelab/docs/screenshot.png">
+<meta property="og:url" content="https://trig0-0nian.github.io/surgelab/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b2533">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b2533'/%3E%3Crect x='9' y='7' width='16' height='13' fill='%23d3172e'/%3E%3Crect x='14' y='11' width='6' height='5' fill='%230b2533'/%3E%3Cpath d='M7 6v21' stroke='%23e3eeee' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the lab</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SurgeLab home">
+      <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2v27" stroke="#e3eeee" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="3" width="18" height="14" fill="#d3172e"/><rect x="11" y="7.5" width="6.5" height="5" fill="#0b2533"/></svg>
+      SurgeLab
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#coasts">Coasts</a>
+      <a href="#lab" class="keep">The lab</a>
+      <a href="#whatif">Experiments</a>
+      <a href="#forecast">Forecast</a>
+      <a href="#how">How surges work</a>
+      <a href="teach.html" class="ext">Classroom</a>
+      <a href="method.html" class="ext keep">Method</a>
+    </nav>
+    <button type="button" class="install" id="installBtn" hidden>Install app</button>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="h1">When the sea comes ashore</h1>
+      <div>
+        <p>A cyclone's wind and low pressure can lift the sea several metres and drive it inland. SurgeLab solves the equations of that flood on real coastlines, right here in your browser, so you can watch it happen and change what happens.</p>
+        <div class="acts">
+          <a class="btn" href="#lab">Run a storm</a>
+          <a class="btn line" href="#how">How surges work</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sea" aria-hidden="true"><canvas id="heroSea"></canvas></div>
+  <div class="wrap facts-wrap" style="background:var(--abyss)">
+    <div class="facts">
+      <div><b class="num">4</b><span>coasts on three oceans</span></div>
+      <div><b class="num">9</b><span>historic storms you can replay</span></div>
+      <div><b class="num" id="factTests">10 of 10</b><span>exact-solution checks passed</span></div>
+      <div><b class="num">0</b><span>installs: it runs on your device, even offline</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="coasts" aria-labelledby="coastsH">
+  <div class="wrap">
+    <h2 id="coastsH">Pick a coast</h2>
+    <p class="lede">Each red box is a model grid built from real coastlines and sea-floor contours. The same physics runs on every one, north and south of the equator.</p>
+    <div class="coasts">
+      <figure class="world" style="margin:0">
+        <svg id="world" role="img" aria-label="World map with the four model coasts marked"></svg>
+        <figcaption>Equal Earth projection. Coastlines from Natural Earth.</figcaption>
+      </figure>
+      <div class="picks" id="picks" role="group" aria-label="Coasts"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lab" aria-labelledby="labH">
+  <div class="wrap">
+    <div class="labhead">
+      <div>
+        <h2 id="labH">Run a storm</h2>
+        <p class="lede" id="labLede">Every frame is computed now, on this device.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <div class="mapbox">
+        <div class="mapstage">
+          <div class="fig map" id="mapFig">
+            <canvas id="map" role="img" aria-label="Chart of the coast showing water level"></canvas>
+            <canvas id="map3d" class="gl" hidden aria-label="Three-dimensional view of the coast and the water"></canvas>
+            <canvas id="map3dLabels" class="gl-labels" hidden aria-hidden="true"></canvas>
+            <div class="hud" id="hud" aria-live="off"></div>
+            <div class="maptools" role="toolbar" aria-label="Map tools">
+              <button type="button" data-tool="read" aria-pressed="true" title="Read the water. Click to pin a point." aria-label="Read the water and pin points"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5 5 0 00-5 5c0 3.6 5 10 5 10s5-6.4 5-10a5 5 0 00-5-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="7.5" r="1.8" fill="currentColor"/></svg></button>
+              <button type="button" data-tool="section" aria-pressed="false" title="Draw a cross-section" aria-label="Draw a cross-section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16L17 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.5" cy="15.5" r="2" fill="currentColor"/><circle cx="16.5" cy="4.5" r="2" fill="currentColor"/></svg></button>
+              <button type="button" data-tool="path" aria-pressed="false" title="Draw a storm path" aria-label="Draw a storm path"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17c3-1 4-4 6-7s5-5 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="14.5" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+              <span class="sep" aria-hidden="true"></span>
+              <button type="button" id="windBtn" aria-pressed="true" title="Show the wind" aria-label="Show the wind"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5h9a2.5 2.5 0 10-2.5-2.5M2.5 11.5h12a2.5 2.5 0 11-2.5 2.5M2.5 9.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+              <button type="button" id="btn3d" aria-pressed="false" title="Three-dimensional view" aria-label="Three-dimensional view" class="txt">3D</button>
+              <button type="button" id="fullBtn" aria-pressed="false" title="Full screen" aria-label="Full screen map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <div class="hint" id="hint" hidden><span id="hintText"></span><button type="button" id="hintClose">Done</button></div>
+            <div class="probe" id="probe"></div>
+            <div class="loading" id="loading" hidden>Loading the coast…</div>
+          </div>
+        </div>
+        <div class="mapbar">
+          <button class="play" id="playBtn" type="button" disabled aria-label="Play the replay">
+            <svg viewBox="0 0 16 16" id="playIcon" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+          </button>
+          <div class="scrubwrap">
+            <input type="range" id="scrub" min="0" max="2160" step="5" value="0" disabled aria-label="Time in the storm">
+            <span class="lf" id="lfTick" aria-hidden="true"><i></i>landfall</span>
+          </div>
+          <span class="clock num" id="clock">Ready</span>
+          <select class="speed" id="speed" aria-label="Replay speed"><option value="1.5">1×</option><option value="3" selected>2×</option><option value="6">4×</option></select>
+        </div>
+        <div class="mapbar viewbar">
+          <div class="seg" id="viewSeg" role="group" aria-label="Map view"></div>
+        </div>
+        <div class="legend">
+          <span>Water above normal sea level</span>
+          <div class="ramp" id="ramp"></div>
+        </div>
+        <div class="secbox" id="secBox">
+          <div class="sechead"><b>Cross-section</b><span id="secNote">along the storm's path</span><button type="button" class="linkbtn" id="secDraw">Draw your own</button></div>
+          <div class="fig secfig"><canvas id="secCanvas" role="img" aria-label="Cross-section of sea floor, land and water"></canvas></div>
+          <div class="seckey"><span><i class="k-now"></i>water now</span><span><i class="k-max"></i>highest water</span><span><i class="k-sl"></i>normal sea level</span><span class="muted">Depths below sea level are compressed to fit.</span></div>
+        </div>
+        <div class="tools">
+          <button class="btn quiet" id="shareBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M5 7.5l-1.5 1.5a2.5 2.5 0 003.5 3.5L8.5 11M11 8.5l1.5-1.5a2.5 2.5 0 00-3.5-3.5L7.5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Copy link to this run</span></button>
+          <button class="btn quiet" id="saveBtn" type="button" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save the map</span></button>
+          <button class="btn quiet" id="videoBtn" type="button" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="8.5" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 7l3.5-2v6l-3.5-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Save as a video</span></button>
+        </div>
+        <p class="keys small muted">Keys: <kbd>Space</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> one hour, <kbd>M</kbd> highest water, <kbd>Esc</kbd> stop drawing.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Coast and storm</h3>
+        <div class="field"><label for="coastSel">Coast</label><select id="coastSel"></select></div>
+        <div class="field"><label for="storm">Storm</label><select id="storm"></select></div>
+        <details class="custom" id="customBox">
+          <summary>Design your own cyclone</summary>
+          <div class="field" style="margin-top:10px"><span class="lbl" id="cModeLbl">Its path</span><div class="seg" id="cModeSeg" role="group" aria-labelledby="cModeLbl"></div></div>
+          <div id="cLine">
+            <div class="field"><label for="cPlace">Landfall near</label><select id="cPlace"></select></div>
+            <div class="field"><label for="cHeading">Coming from the</label><select id="cHeading"></select></div>
+          </div>
+          <div id="cPath" hidden>
+            <p class="small" id="pathInfo">Drag on the map from the open sea onto the coast. The storm follows your line.</p>
+            <button type="button" class="btn quiet" id="pathBtn">Draw the path on the map</button>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="cSpeed">Forward speed (km/h)</label><input id="cSpeed" type="number" min="5" max="45" step="1"></div>
+            <div class="field"><label for="cWind">Strongest wind (km/h)</label><input id="cWind" type="number" min="90" max="300" step="5"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="cSize">Eye wall radius (km)</label><input id="cSize" type="number" min="10" max="80" step="1"></div>
+            <div class="field"><span class="lbl">Central pressure</span><output id="cPc" class="num">–</output></div>
+          </div>
+        </details>
+        <h3>Sea and shore</h3>
+        <div class="field" id="mangField"><span class="lbl" id="mangLbl">Mangrove forest</span><div class="seg" id="mangSeg" role="group" aria-labelledby="mangLbl"></div></div>
+        <div class="field" id="embField"><span class="lbl" id="embLbl">Coastal embankments (polders, 4.5 m)</span><div class="seg" id="embSeg" role="group" aria-labelledby="embLbl"></div></div>
+        <div class="field"><span class="lbl" id="slrLbl">Sea-level rise</span><div class="seg" id="slrSeg" role="group" aria-labelledby="slrLbl"></div></div>
+        <div class="field"><span class="lbl" id="tideLbl">Tide when it strikes</span><div class="seg" id="tideSeg" role="group" aria-labelledby="tideLbl"></div></div>
+        <div class="field"><span class="lbl" id="orderLbl">Numerical scheme</span><div class="seg" id="orderSeg" role="group" aria-labelledby="orderLbl"></div></div>
+        <div class="runrow"><button class="btn" id="runBtn" type="button">Run the simulation</button></div>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="readings" id="readings" aria-live="polite"></div>
+
+    <div class="gaugebox" id="gauges">
+      <div class="gaugehead">
+        <h3 id="gaugeH">Water level over time</h3>
+        <p class="small muted" id="gaugeNote">The three hardest-hit towns. Click the map to pin up to three points of your own. Click the chart to jump to that moment.</p>
+      </div>
+      <div class="fig chart" id="chartFig"><svg id="chart" role="img" aria-labelledby="gaugeH"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="whatif" aria-labelledby="whatH">
+  <div class="wrap">
+    <h2 id="whatH">Change one thing</h2>
+    <p class="lede">Run the same storm again with one difference and see what it does. Red shows where the water ends up higher than in your run, blue where it ends up lower.</p>
+    <div class="bench" id="whatBtns"></div>
+    <div class="cmp">
+      <div class="fig cmpmap" id="cmpFig"><canvas id="cmpMap" role="img" aria-label="Difference in highest water between two runs"></canvas><div class="probe" id="cmpProbe"></div><div class="cmpcap" id="cmpCap"></div></div>
+      <div class="cmptext" id="cmpText"><p class="empty">Run a storm first, then pick a change.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="forecast" aria-labelledby="fcH">
+  <div class="wrap">
+    <div class="fchead">
+      <div>
+        <h2 id="fcH">Plan for the storm you can't predict exactly</h2>
+        <p class="lede">A day before landfall, forecasts of where a cyclone will hit are still off by tens of kilometres. Warning services plan for that by running many versions of the storm. SurgeLab can do the same: it runs your storm twelve more times, each landing up to 60 km to either side, with winds 10% weaker or stronger, and maps the chance of serious flooding.</p>
+      </div>
+      <div class="fcrun">
+        <button class="btn" id="fcBtn" type="button" disabled>Run 12 versions</button>
+        <div class="meter" aria-hidden="true"><i id="fcMeter"></i></div>
+        <p class="status" id="fcStatus" aria-live="polite">Run a storm in the lab first.</p>
+      </div>
+    </div>
+    <div class="fcgrid">
+      <div class="fcmapbox">
+        <div class="fig fcmap" id="fcFig"><canvas id="fcMap" role="img" aria-label="Chance of flooding from many versions of the storm"></canvas><div class="probe" id="fcProbe"></div></div>
+        <div class="mapbar"><div class="seg" id="fcSeg" role="group" aria-label="Forecast map"></div></div>
+        <div class="legend"><span id="fcLegLbl">Chance that land floods deeper than 1 m</span><div class="ramp" id="fcRamp"></div></div>
+      </div>
+      <div class="fcside" id="fcSide"><p class="empty">The towns most at risk will be listed here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="history" aria-labelledby="histH">
+  <div class="wrap">
+    <h2 id="histH">Storms on this coast, replayed</h2>
+    <p class="lede" id="histLede"></p>
+    <div class="scroll" style="margin-top:24px"><table class="stack" id="histTable"><thead><tr><th>Storm</th><th class="n">Model: surge</th><th class="n">Model: at high tide</th><th class="n">Reported</th><th>Deaths</th></tr></thead><tbody></tbody></table></div>
+    <div class="notes" id="notes"></div>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="howH">
+  <div class="wrap">
+    <h2 id="howH">Why some coasts drown</h2>
+    <p class="lede">The deadliest surges are not only about strong storms. The shape of the sea floor and the coast turns wind into water.</p>
+    <div class="mech">
+      <article>
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <rect x="0" y="0" width="300" height="150" fill="none"/>
+          <path class="d-deep" d="M0 70 L140 64 L140 150 L0 150Z"/>
+          <path class="d-bed" d="M0 140 L140 140 L140 150 L0 150Z"/>
+          <path class="d-water" d="M160 82 L300 52 L300 150 L160 150Z"/>
+          <path class="d-bed" d="M160 128 C210 124 250 116 300 104 L300 150 L160 150Z"/>
+          <path class="d-arrow" d="M18 40h90M98 33l10 7-10 7"/>
+          <path class="d-arrow" d="M178 40h90M258 33l10 7-10 7"/>
+          <text class="d-txt" x="10" y="100">50 m of water</text>
+          <text class="d-txt" x="172" y="112">10 m of water</text>
+          <path class="d-red" d="M0 70 L140 64"/><path class="d-red" d="M160 82 L300 52"/>
+        </svg>
+        <h3>Shallow water multiplies the wind</h3>
+        <p>Wind piles water against the coast until the tilt of the sea balances its push. The tilt grows as the water gets shallower: <span class="eqn">Δη ≈ τL / ρgh</span>. The same wind lifts the sea five times more over 10 m of water than over 50 m.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <path class="d-land" d="M0 0 H300 V22 C230 30 200 50 168 70 L160 74 L152 70 C120 50 70 30 0 22Z"/>
+          <path class="d-water" d="M0 22 C70 30 120 50 152 70 L160 74 L168 70 C200 50 230 30 300 22 V150 H0Z"/>
+          <path class="d-arrow" d="M40 130 C70 110 110 95 145 80M137 78l9 1-3 9"/>
+          <path class="d-arrow" d="M260 130 C230 110 190 95 175 82M177 91l-3-9 9-1"/>
+          <path class="d-arrow" d="M160 140 V92M153 100l7-9 7 9"/>
+          <circle class="d-hot" cx="160" cy="74" r="7"/>
+          <text class="d-txt" x="186" y="62">water has nowhere to go</text>
+        </svg>
+        <h3>Funnels concentrate it</h3>
+        <p>A bay that narrows, like the Meghna estuary or San Pedro Bay at Tacloban, squeezes the incoming water into less and less room, so the level at the narrow end climbs.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <path class="d-water" d="M0 96 C80 96 110 70 150 70 C190 70 220 96 300 96 V150 H0Z"/>
+          <path class="d-line" d="M0 96 H300" stroke-dasharray="4 4"/>
+          <path class="d-arrow" d="M150 18 V58M143 50l7 9 7-9"/>
+          <text class="d-lbl" x="138" y="12">Low</text>
+          <text class="d-txt" x="196" y="64">a dome of water</text>
+          <text class="d-txt" x="10" y="88">normal sea level</text>
+        </svg>
+        <h3>Low pressure lifts the sea</h3>
+        <p>Each hectopascal of pressure drop raises the sea about 1 cm. A 90 hPa cyclone lifts a dome of water close to a metre high before the wind does anything at all.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 440 150" aria-hidden="true">
+          <g transform="translate(96 74)">
+            <path class="d-line" d="M0 60 V-60" stroke-dasharray="5 4"/>
+            <path class="d-arrow" d="M0 -48 V-66M-6 -58l6-9 6 9"/>
+            <path d="M0 -44 A44 44 0 0 1 0 44 Z" fill="rgba(211,23,46,.35)"/>
+            <path class="d-line" d="M30 -12 A32 32 0 1 0 12 30M8 22l5 8 8-5"/>
+            <text class="d-txt" x="50" y="4">right side</text>
+            <text class="d-txt" x="0" y="74" text-anchor="middle">north of the equator</text>
+          </g>
+          <g transform="translate(344 74)">
+            <path class="d-line" d="M0 60 V-60" stroke-dasharray="5 4"/>
+            <path class="d-arrow" d="M0 -48 V-66M-6 -58l6-9 6 9"/>
+            <path d="M0 -44 A44 44 0 0 0 0 44 Z" fill="rgba(211,23,46,.35)"/>
+            <path class="d-line" d="M-30 -12 A32 32 0 1 1 -12 30M-8 22l-5 8-8-5"/>
+            <text class="d-txt" x="-50" y="4" text-anchor="end">left side</text>
+            <text class="d-txt" x="0" y="74" text-anchor="middle">south of the equator</text>
+          </g>
+        </svg>
+        <h3>One side of the storm is worse</h3>
+        <p>The storm's forward motion adds to the spinning wind on one side. North of the equator that is the right of the track, which is why Sidr's worst water hit Barguna, not the Sundarbans. South of the equator the storm spins the other way and the danger is on the left, which is where Beira lay when Idai came ashore.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 400 150" aria-hidden="true">
+          <path class="d-line" d="M0 90 C50 90 50 50 100 50 S150 90 200 90 S250 130 300 130 S350 90 400 90"/>
+          <path d="M80 50 C90 50 95 18 100 18 C105 18 110 50 120 50" class="d-hot" opacity=".9"/>
+          <path d="M280 130 C290 130 295 98 300 98 C305 98 310 130 320 130" class="d-hot" opacity=".55"/>
+          <text class="d-txt" x="62" y="12">surge at high tide</text>
+          <text class="d-txt" x="250" y="90">the same surge at low tide</text>
+        </svg>
+        <h3>The tide decides the rest</h3>
+        <p>A surge rides on top of the tide. Where the tide range is 3 to 6 m, as in Bangladesh or at Beira, the same storm can bring water metres higher at high tide than at low tide.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="trust" aria-labelledby="trustH">
+  <div class="wrap trust">
+    <div>
+      <h2 id="trustH">Checked before it was trusted</h2>
+      <p class="lede">Before it ever met a cyclone, the solver had to reproduce problems whose answers are known exactly. Then it replayed real storms and was compared with what was measured, including where it falls short.</p>
+      <p style="margin-top:20px"><a class="btn line" href="method.html" style="color:var(--ink)">Read the method and full results</a></p>
+    </div>
+    <div class="checks" id="checks"></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top" style="color:var(--foam)"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2v27" stroke="#e3eeee" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="3" width="18" height="14" fill="#d3172e"/><rect x="11" y="7.5" width="6.5" height="5" fill="#0b2533"/></svg>SurgeLab</a>
+      <p>A teaching and planning model, not a forecast. When a storm is coming, follow your national weather service.</p>
+    </div>
+    <nav aria-label="More">
+      <a href="method.html">Method and results</a>
+      <a href="https://github.com/Trig0-0nian/surgelab">Source code (MIT)</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/sw.js"></script>
+<script src="js/storm.js"></script>
+<script src="js/scenario.js"></script>
+<script src="js/coasts.js"></script>
+<script src="js/data/tide.js"></script>
+<script src="js/data/hindcast.js"></script>
+<script src="js/data/solver.js"></script>
+<script src="js/data/world.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/mapview.js"></script>
+<script src="js/section.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/app.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>

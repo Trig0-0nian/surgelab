@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SurgeLab: classroom activities</title>
+<meta name="description" content="Nine ready-to-use activities on storm surge for secondary school and first-year university: each opens the exact model set-up, with questions and teacher answers.">
+<meta name="theme-color" content="#0b2533">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b2533'/%3E%3Crect x='9' y='7' width='16' height='13' fill='%23d3172e'/%3E%3Crect x='14' y='11' width='6' height='5' fill='%230b2533'/%3E%3Cpath d='M7 6v21' stroke='%23e3eeee' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="SurgeLab home">
+      <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2v27" stroke="#e3eeee" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="3" width="18" height="14" fill="#d3172e"/><rect x="11" y="7.5" width="6.5" height="5" fill="#0b2533"/></svg>
+      SurgeLab
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#lab" class="keep">The lab</a>
+      <a href="method.html" class="keep">Method</a>
+    </nav>
+  </div>
+</header>
+
+<div class="pagehead">
+  <div class="wrap">
+    <h1>In the classroom</h1>
+    <p>Nine activities for ages 14 and up, and for first-year university physics or geography. Each one opens the lab with the right coast, storm and settings already chosen. The questions can be answered from the screen; the answers for teachers are folded under each activity.</p>
+    <div class="acts teachacts">
+      <button class="btn" type="button" id="printStudents">Print for students</button>
+      <button class="btn line" type="button" id="printTeachers">Print with answers</button>
+      <button class="btn line" type="button" id="toggleAll">Show all answers</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap doc">
+  <nav class="toc" aria-label="Activities">
+    <a href="#before">Before you start</a>
+    <a href="#a1">1. Read a surge map</a>
+    <a href="#a2">2. Wind or pressure?</a>
+    <a href="#a3">3. Why shallow water matters</a>
+    <a href="#a4">4. The dangerous side</a>
+    <a href="#a5">5. The tide decides</a>
+    <a href="#a6">6. Defending the coast</a>
+    <a href="#a7">7. Design a storm</a>
+    <a href="#a8">8. Warning a coast</a>
+    <a href="#a9">9. Can we trust a model?</a>
+    <a href="#words">Words to know</a>
+  </nav>
+  <article class="prose teach">
+    <h2 id="before">Before you start</h2>
+    <p>SurgeLab runs in any modern browser on a laptop, tablet or phone. Nothing is installed and nothing is sent anywhere: every storm is computed on the device itself, in 5 to 15 seconds. Once a page has loaded, the lab keeps working if the internet drops.</p>
+    <ul>
+      <li><b>On the map:</b> hover (or tap) to read the water anywhere. Click to pin up to three points; their water level joins the chart under the map.</li>
+      <li><b>Play</b> replays the storm. <kbd>Space</kbd> plays and pauses, the arrow keys step one hour, <kbd>M</kbd> switches to the highest water.</li>
+      <li><b>Change one thing</b> runs the same storm again with one difference and maps what changed.</li>
+      <li>SurgeLab is a teaching model, not a forecast. Say this to the class at the start, and come back to it in activity 9.</li>
+    </ul>
+
+    <section class="act" id="a1">
+      <h2>1. Read a surge map</h2>
+      <p class="meta">15 minutes · ages 14+ · geography, physics</p>
+      <p>On 29 April 1991 a cyclone came ashore south of Chattogram, Bangladesh. About 138,000 people died, most of them drowned by the sea.</p>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=chattogram1991&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1">Open the 1991 cyclone</a></p>
+      <ol>
+        <li>Wait for the run to finish. The map switches to <i>Highest water reached</i>. Where was the water highest, and how high?</li>
+        <li>Press play. At what local time did the storm reach the coast? Why does the time of day matter for the people living there?</li>
+        <li>Look at the chart under the map. At the hardest-hit town, how much did the water rise in the worst hour? Could you walk to a shelter 2 km away in that time if the water were already at your knees?</li>
+        <li>The cyclone's track is the dashed line. Is the highest water on the left or the right of the track (looking in the direction it moved)?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>The highest water, about 6 m, is near Cox's Bazar and Kutubdia. Landfall is about 1 am local time, so most people were asleep when the water rose. At Cox's Bazar the water rose almost 2 m in one hour. It is highest to the right of the track: north of the equator, the storm's forward motion adds to its winds on the right-hand side.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a2">
+      <h2>2. Wind or pressure?</h2>
+      <p class="meta">20 minutes · ages 15+ · physics</p>
+      <p>A cyclone raises the sea in two ways: its low air pressure lets the sea rise underneath it, and its wind pushes water towards the coast. Which matters more?</p>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=chattogram1991&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1&amp;x=pres">Low pressure only</a> <a class="btn line" href="index.html#c=bengal&amp;s=chattogram1991&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1&amp;x=wind">Wind only</a></p>
+      <ol>
+        <li><b>Predict.</b> Normal air pressure is about 1010 hPa. At landfall the 1991 cyclone's centre was about 920 hPa. Each hectopascal of pressure drop lets the sea rise about 1 cm. How high should the pressure alone lift the sea?</li>
+        <li>Open <i>Low pressure only</i>. How high does the model's water go? Is it more or less than your prediction?</li>
+        <li>Open <i>Wind only</i>. How does it compare with the full storm (about 6 m)?</li>
+        <li>Add your two answers. Do they make the full storm's peak? Why might they not add up exactly?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>A 90 hPa drop gives about 0.9 m. The model gives about 1.5 m with pressure alone: a low moving over a shallow shelf can drag a wave of water along with it, so the water can rise more than the still-water rule says. With wind only the peak is about 5.7 m, close to the full 6.1 m: on this coast the wind does most of the work. 1.5 + 5.7 is more than 6.1 because the equations are nonlinear: the parts interact (for example, friction and the flow speed depend on the total depth), so they do not simply add.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a3">
+      <h2>3. Why shallow water matters</h2>
+      <p class="meta">25 minutes · ages 16+ · physics, mathematics</p>
+      <p>When wind blows across water towards a coast, the sea surface tilts until the push of the wind is balanced by gravity pulling the piled-up water back. A simple balance gives the rise at the coast:</p>
+      <div class="eq">Δη ≈ τ L / (ρ g h)</div>
+      <p>where τ is the wind stress (the push of the wind on each square metre, in N/m²), L the distance the wind blows over, ρ = 1025 kg/m³ the density of sea water, g = 9.81 m/s² and h the water depth.</p>
+      <ol>
+        <li>A 50 m/s wind gives a stress of about τ = 1.15 × 0.003 × 50² ≈ 8.6 N/m². Take L = 100 km. Work out Δη for a shelf 10 m deep, then 40 m deep.</li>
+        <li>Open the experiment below, which makes the whole sea at least 40 m deep and runs the 1991 storm again. What happens to the highest water and to the flooded land?</li>
+        <li>Your answer to question 1 for 10 m is larger than any surge ever measured. Give two reasons why the simple formula overestimates.</li>
+      </ol>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=chattogram1991&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1&amp;x=deep">Make the shelf 40 m deep</a></p>
+      <details><summary>What you should see</summary>
+        <p>Δη ≈ 8.6 × 100,000 / (1025 × 9.81 × 10) ≈ 8.6 m for h = 10 m, and about 2.1 m for h = 40 m: four times deeper water, four times less rise. In the model the peak falls from about 6.1 m to about 3.2 m and the flooded land from about 2,000 km² to about 100 km². The formula overestimates because the steady balance takes many hours to build and a moving storm does not blow from one direction that long; the wind is only strongest over a small area; and friction on the sea floor and water escaping sideways both lower the rise.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a4">
+      <h2>4. The dangerous side</h2>
+      <p class="meta">20 minutes · ages 14+ · geography, physics</p>
+      <p>Cyclones spin anticlockwise north of the equator and clockwise south of it. The storm also moves forward. On one side the two add up.</p>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=sidr2007&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1">Cyclone Sidr, Bangladesh</a> <a class="btn line" href="index.html#c=sofala&amp;s=idai2019&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1">Cyclone Idai, Mozambique</a></p>
+      <ol>
+        <li>Sidr moved north and came ashore at the Sundarbans. Turn on the wind (the arrows button on the map) and play. Pin a point at Barguna and one at Hiron Point. Which gets more water?</li>
+        <li>Idai came ashore at Beira moving west, south of the equator. Was Beira on the storm's left or right? Where is the highest water?</li>
+        <li>Back on Sidr, try <i>Land 40 km further east</i> and <i>further west</i> in <i>Change one thing</i>. Which towns gain and lose?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>Barguna, to the right of Sidr's track, gets about 3.4 m; Hiron Point, on the left, gets much less. That is why Sidr's worst water hit Barguna and Patuakhali, not the forest where it made landfall. At Beira the storm moved west with Beira on its left, which is the strong side south of the equator; the highest water is at Beira. Moving the track by 40 km moves the worst water with it, which is why a small error in a track forecast matters.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a5">
+      <h2>5. The tide decides</h2>
+      <p class="meta">15 minutes · ages 14+ · geography</p>
+      <p>A surge rides on top of the tide. Beira has some of the largest tides in the Indian Ocean; the Gulf of Mexico has very small ones.</p>
+      <p><a class="btn" href="index.html#c=sofala&amp;s=idai2019&amp;m=1&amp;e=1&amp;r=0&amp;t=low&amp;o=1&amp;x=high">Idai: low tide, then high tide</a> <a class="btn line" href="index.html#c=gulf&amp;s=katrina2005&amp;m=1&amp;e=1&amp;r=0&amp;t=low&amp;o=1&amp;x=high">Katrina: low tide, then high tide</a></p>
+      <ol>
+        <li>For each storm, how much higher is the water when it strikes at high tide instead of low tide?</li>
+        <li>Why is the difference so much bigger at Beira than in the Gulf of Mexico?</li>
+        <li>A forecaster knows a cyclone will arrive "some time tomorrow evening". Why is that not precise enough for Beira?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>At Beira the same storm brings water about 2 m higher at high tide than at low tide (in the model, about 5.7 m against 3.7 m at the town). For Katrina the peak hardly changes. The tidal range at Beira reaches about 6.5 m; in the Gulf of Mexico it is about half a metre. A few hours' difference in arrival time can move a storm from low to high tide, so on coasts with big tides the timing matters as much as the storm's strength.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a6">
+      <h2>6. Defending the coast</h2>
+      <p class="meta">25 minutes · ages 14+ · geography, environmental science</p>
+      <p>Bangladesh protects its coast with mangrove forest (the Sundarbans) and embankments around low farmland. The sea is also rising.</p>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=amphan2020&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1&amp;x=mang">Amphan without the Sundarbans</a> <a class="btn line" href="index.html#c=bengal&amp;s=chattogram1991&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1&amp;x=slr">1991 storm on a higher sea</a></p>
+      <ol>
+        <li>How much more land floods when the Sundarbans are cleared? The model treats the forest only as rough ground. Do you think the real forest protects more or less than that?</li>
+        <li>With a sea 0.5 m higher, how much more land floods? Is the increase bigger or smaller than you expected from 0.5 m?</li>
+        <li>Try <i>Remove the embankments</i> for the 1991 storm. Why might embankments make little difference for the very biggest surges?</li>
+        <li>Write three sentences for a local newspaper: what should the coast protect first, and why?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>Clearing the forest floods about 12% more land in Amphan. Real mangroves also break waves and slow currents through their roots, so the real protection is larger: this is a lower bound. Half a metre of sea-level rise floods about 15 to 20% more land, because the surge travels further over very low ground. The embankments are 4.5 m high: water lower than that is held back, but a 6 m surge pours over them and can then be trapped behind them.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a7">
+      <h2>7. Design a storm</h2>
+      <p class="meta">20 minutes · ages 12+ · open-ended</p>
+      <p>Draw your own cyclone path on the map with the path tool (the third button on the map) and the storm follows it.</p>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=custom&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1&amp;cs=18&amp;cw=200&amp;cz=35&amp;cp=Kuakata&amp;ch=45">Open the storm designer</a></p>
+      <ol>
+        <li>Challenge: draw the path that puts the most water on Chattogram. Keep the wind at 200 km/h. Share your best run with the link button.</li>
+        <li>What do the worst paths have in common? Think about the angle to the coast, which side of the storm faces the town, and the shape of the estuary.</li>
+        <li>Now make the storm move at 10 km/h instead of 18 km/h. Better or worse? Why?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>The worst paths cross the coast a little to the left (west or south-west) of Chattogram, so the town is on the storm's strong right side, and they come in roughly straight from the south, driving water up the narrowing Meghna estuary. Speed can go either way: a slow storm pushes for longer, but its forward motion adds less to the wind on the strong side.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a8">
+      <h2>8. Warning a coast</h2>
+      <p class="meta">25 minutes · ages 15+ · geography, citizenship</p>
+      <p>A day before landfall, forecasts of where a cyclone will hit are still uncertain by tens of kilometres. Warning services run many versions of the storm to see what could happen.</p>
+      <p><a class="btn" href="index.html#c=bengal&amp;s=chattogram1991&amp;m=1&amp;e=1&amp;r=0&amp;t=none&amp;o=1">Open the 1991 cyclone</a> then go to <i>Plan for the storm you can't predict exactly</i> and press <i>Run 12 versions</i>.</p>
+      <ol>
+        <li>Which towns have a high chance of 2 m of water or more? Which have a small but real chance?</li>
+        <li>You are the warning officer. Evacuation costs money and trust: people who leave for nothing may not leave next time. Which towns do you evacuate, and how would you explain your choice to the town you did not evacuate?</li>
+        <li>Since 1991 Bangladesh has built thousands of cyclone shelters and trained tens of thousands of volunteers. Cyclone Sidr in 2007 was a similar storm. Look up how many people died in each. What changed?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>Cox's Bazar and Kutubdia have a high chance in most versions; towns such as Chattogram and Sandwip have a lower chance but could see 5 m or more in the worst versions. Good answers balance the cost of a false alarm with the cost of a missed one and explain the uncertainty openly. About 138,000 people died in 1991 and about 3,400 in 2007: warnings, shelters and volunteers saved many lives even though the sea still rose metres.</p>
+      </details>
+    </section>
+
+    <section class="act" id="a9">
+      <h2>9. Can we trust a model?</h2>
+      <p class="meta">30 minutes · ages 16+ · physics, computing</p>
+      <p>A computer model is only useful if we know when it is right and when it is wrong.</p>
+      <p><a class="btn" href="method.html#tests">Read the tests</a> <a class="btn line" href="index.html#history">See the replay table</a></p>
+      <ol>
+        <li>The first test is a "lake at rest": still water over an uneven bottom must stay still. Why is that a hard test for a computer, and why does it matter for a storm surge model?</li>
+        <li>In the dam-break test the error halves each time the grid cells are halved. What does that tell you?</li>
+        <li>Four of the nine historic storms fall outside the measured range. Pick one and explain, in your own words, why the model misses it.</li>
+        <li>Run any storm with <i>Use the sharper scheme</i>. If the answer barely changes, what does that suggest limits the model's accuracy?</li>
+      </ol>
+      <details><summary>What you should see</summary>
+        <p>A computer splits the sea into boxes; a sloping bottom creates small false forces between boxes that can set still water moving. A surge is a few metres on top of water up to 200 m deep, so even small false currents would spoil it. SurgeLab's false current is about 10⁻¹⁴ m/s, zero up to rounding. Errors that halve as the cells halve mean the method converges: finer grids give answers closer to the truth. Camille and Katrina are too low because their cores and the waves on top are smaller than a 5 km cell; Idai is too high partly because the measurements are sparse and the shelf near Beira is simplified. If the sharper scheme changes little, the grid size and the input data, not the numerical method, limit the answer.</p>
+      </details>
+    </section>
+
+    <h2 id="words">Words to know</h2>
+    <dl class="words">
+      <dt>Storm surge</dt><dd>The rise of the sea caused by a storm, on top of the normal tide.</dd>
+      <dt>Storm tide</dt><dd>The total water level: surge plus tide. This is what floods the land.</dd>
+      <dt>Landfall</dt><dd>The moment the centre of the storm crosses the coast.</dd>
+      <dt>Continental shelf</dt><dd>The shallow sea floor next to a continent, before it drops to the deep ocean.</dd>
+      <dt>Inverse barometer</dt><dd>The rise of the sea under low air pressure: about 1 cm for each hectopascal.</dd>
+      <dt>Coriolis effect</dt><dd>Because the Earth turns, moving air and water turn to the right in the northern hemisphere and to the left in the southern.</dd>
+      <dt>Ensemble</dt><dd>Many runs of a model with slightly different inputs, used to estimate how likely each outcome is.</dd>
+      <dt>Mangroves</dt><dd>Salt-tolerant trees that grow in tidal mud along tropical coasts.</dd>
+    </dl>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><p>A teaching and planning model, not a forecast. When a storm is coming, follow your national weather service.</p></div>
+    <nav aria-label="More"><a href="index.html">The lab</a><a href="method.html">Method and results</a><a href="https://github.com/Trig0-0nian/surgelab">Source code (MIT)</a></nav>
+  </div>
+</footer>
+<script>
+(() => {
+  const all = () => document.querySelectorAll('.act details');
+  let shown = false;
+  const set = open => { all().forEach(d => { d.open = open; }); shown = open; document.getElementById('toggleAll').textContent = open ? 'Hide all answers' : 'Show all answers'; };
+  document.getElementById('toggleAll').onclick = () => set(!shown);
+  document.getElementById('printStudents').onclick = () => { const was = shown; set(false); window.print(); set(was); };
+  document.getElementById('printTeachers').onclick = () => { const was = shown; set(true); window.print(); set(was); };
+})();
+</script>
+<script src="js/offline.js"></script>
+</body>
+</html>
